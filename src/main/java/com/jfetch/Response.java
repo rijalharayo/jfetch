@@ -1,6 +1,7 @@
 package com.jfetch;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -81,6 +82,25 @@ public class Response {
           catch (JsonProcessingException e) {
                throw new IllegalArgumentException(
                        "Failed to map response body to " + type.getName(), e
+               );
+          }
+     }
+
+     /**
+     Parses the response body as JSON and maps it to a Java class.
+
+     @param type the type reference describing the target object
+     @param <T> the type of the returned object
+     @return the response body mapped to the specified type
+     @throws IllegalArgumentException if the response body cannot be mapped
+     */
+     public <T> T json(TypeReference<T> type) {
+          try {
+               return OBJECT_MAPPER.readValue(body, type);
+          } 
+          catch (JsonProcessingException e) {
+               throw new IllegalArgumentException(
+                       "Failed to map response body to " + type.getType().getTypeName(), e
                );
           }
      }

@@ -84,6 +84,14 @@ User user = response.json(User.class);
 System.out.println(user.name());
 ```
 
+Types like `List<User>`can he mapped using:
+
+```java
+List<User> users = response.json(
+     new TypeReference<List<User>>() {}
+);
+```
+
 JFetch uses Jackson for JSON deserialization.
 
 If the response contains fields that are not present in the Java class, Jackson's normal deserialization rules apply. To ignore unknown fields, Jackson annotations such as `@JsonIgnoreProperties(ignoreUnknown = true)` can be used on the model class.
