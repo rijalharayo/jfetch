@@ -106,6 +106,46 @@ public class Response {
      }
 
      /**
+     Converts a JSON node into a specified Java type.
+     
+     @param node the JSON node to convert
+     @param type the class to map the JSON response to
+     @param <T> the type of the returned object
+     @return the converted Java object
+     @throws IllegalArgumentException if the node cannot be converted
+      */
+     public <T> T json(JsonNode node, Class<T> type) {
+          try {
+               return OBJECT_MAPPER.convertValue(node, type);
+          }
+          catch (IllegalArgumentException e) {
+               throw new IllegalArgumentException(
+                    "Failed to convert JSON node to " + type.getName(), e
+               );
+          }
+     }
+
+     /**
+     Converts a JSON node into a specified Java type.
+     
+     @param node the JSON node to convert
+     @param type the type reference describing the target type
+     @param <T> the type of the returned object
+     @return the converted Java object
+     @throws IllegalArgumentException if the node cannot be converted
+      */
+     public <T> T json(JsonNode node, TypeReference<T> type) {
+          try {
+               return OBJECT_MAPPER.convertValue(node, type);
+          }
+          catch (IllegalArgumentException e) {
+               throw new IllegalArgumentException(
+                    "Failed to convert JSON node to " + type.getType().getTypeName(), e
+               );
+          }
+     }
+
+     /**
      Returns all HTTP headers included in the response.
 
      @return the response headers

@@ -60,13 +60,13 @@ System.out.println(pokemon.get("name").asText());
 
 ### Mapping JSON to a Java Class
 
-JSON responses can also be mapped directly to a Java class using:
+JFetch allows you to map JSON responses directly to Java classes using the `json()` method.
 
 ```java
 response.json(User.class);
 ```
 
-For example:
+For example, consider this Java record:
 
 ```java
 public record User(
@@ -76,7 +76,7 @@ public record User(
 }
 ```
 
-The response can then be mapped using:
+You can map the response body directly:
 
 ```java
 User user = response.json(User.class);
@@ -84,13 +84,40 @@ User user = response.json(User.class);
 System.out.println(user.name());
 ```
 
-Types like `List<User>`can he mapped using:
+#### Mapping Generic Types
+
+JFetch also supports generic types using Jackson's `TypeReference`. This is useful when mapping JSON arrays into Java collections such as `List<User>`.
 
 ```java
 List<User> users = response.json(
      new TypeReference<List<User>>() {}
 );
 ```
+
+#### Mapping Nested JSON Nodes
+
+You can also convert an individual `JsonNode` into a Java object or generic type using the overloaded `json()` method.
+
+For a single object:
+
+```java
+JsonNode userNode = json.get("body").get("user");
+
+User user = response.json(userNode, User.class);
+```
+
+For a collection:
+
+```java
+JsonNode usersNode = json.get("body").get("users");
+
+List<User> users = response.json(
+     usersNode,
+     new TypeReference<List<User>>() {}
+);
+```
+
+This allows you to map both complete response bodies and individual nested JSON nodes without manually extracting and assigning fields.
 
 JFetch uses Jackson for JSON deserialization.
 
