@@ -247,7 +247,16 @@ public class Response {
 
      @return the response headers
      */
-     public HttpHeaders headers() {
+     public Headers headers() {
+          return Headers.from(headers);
+     }
+
+     /**
+     Returns all raw HTTP headers included in the response.
+
+     @return the raw response headers
+     */
+     public HttpHeaders rawHeaders() {
           return headers;
      }
 
