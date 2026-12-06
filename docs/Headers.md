@@ -2,7 +2,7 @@
 
 `Headers` represents custom HTTP request headers.
 
-It provides a simple way to create and pass headers to JFetch HTTP requests.
+It provides a simple way to create, access, convert, and pass headers to JFetch HTTP requests.
 
 ### Creating Headers
 
@@ -23,8 +23,8 @@ Headers can be passed to HTTP request methods:
 
 ```java
 Response response = Http.get(
-        "https://api.example.com/users",
-        headers
+     "https://api.example.com/users",
+     headers
 );
 ```
 
@@ -37,9 +37,9 @@ Map<String, Object> params = Map.of(
 );
 
 Response response = Http.get(
-        "https://api.example.com/users",
-        params,
-        headers
+     "https://api.example.com/users",
+     params,
+     headers
 );
 ```
 
@@ -47,9 +47,9 @@ They can also be used with request bodies:
 
 ```java
 Response response = Http.post(
-        "https://api.example.com/users",
-        RequestBody.json(user),
-        headers
+     "https://api.example.com/users",
+     RequestBody.json(user),
+     headers
 );
 ```
 
@@ -83,12 +83,44 @@ This is invalid because `"Accept"` does not have a corresponding header value.
 
 ### Accessing Header Values
 
-The complete collection of headers can be accessed using:
+Use `get()` to retrieve an individual header value:
 
 ```java
-headers.values();
+String authorization = headers.get("Authorization");
 ```
 
-This returns a `Map<String, String>` containing the header names and values.
+It returns `null` if the specified header does not exist.
 
-The returned map is a copy of the internal headers, so modifying it does not modify the `Headers` object.
+Use `values()` to access the complete collection:
+
+```java
+Map<String, String> allHeaders = headers.values();
+```
+
+This returns a copy of the internal headers, so modifying the returned map does not modify the `Headers` object.
+
+### Converting Headers
+
+Use `Headers.from()` to create a `Headers` object from Java's `HttpHeaders`:
+
+```java
+HttpHeaders rawHeaders = response.rawHeaders();
+
+Headers headers = Headers.from(rawHeaders);
+```
+
+Use `to()` to convert a `Headers` object into Java's `HttpHeaders`:
+
+```java
+HttpHeaders rawHeaders = headers.to();
+```
+
+### String Representation
+
+Use `toString()` to get a string representation of the headers:
+
+```java
+System.out.println(headers);
+```
+
+This displays the header names and their values.

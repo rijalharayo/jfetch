@@ -9,7 +9,7 @@
 
      <groupId>io.github.rijalharayo</groupId>
      <artifactId>jfetch</artifactId>
-     <version>1.5.0</version>
+     <version>2.0.0</version>
 
      <name>JFetch</name>
      <description>A lightweight, developer-friendly HTTP client for Java.</description>

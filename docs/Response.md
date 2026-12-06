@@ -16,15 +16,55 @@ For example:
 
 ```java
 Response response = Http.get(
-        "https://api.example.com/users"
+     "https://api.example.com/users"
 );
 
 System.out.println(response.statusCode());
 ```
 
+### Response Message
+
+Get the response message using:
+
+```java
+response.message();
+```
+
+If the response contains a `"message"` field, JFetch returns its value. Otherwise, a default message is provided based on the HTTP status code.
+
 ### Response Body
 
-Get the response body as plain text using:
+Get the main body of the response as a Jackson `JsonNode` using:
+
+```java
+response.body();
+```
+
+For example:
+
+```java
+JsonNode body = response.body();
+```
+
+You can also map the response body directly to a Java class:
+
+```java
+User user = response.body(User.class);
+```
+
+For generic types, use Jackson's `TypeReference`:
+
+```java
+List<User> users = response.body(
+     new TypeReference<List<User>>() {}
+);
+```
+
+If the response does not contain a `"body"` field or its value is `null`, these methods return `null`.
+
+### Plain Text Response
+
+Get the raw response body as plain text using:
 
 ```java
 response.text();
@@ -40,7 +80,7 @@ System.out.println(body);
 
 ### JSON Response
 
-JFetch can parse a JSON response into a Jackson `JsonNode` using:
+JFetch can parse the entire response as a Jackson `JsonNode` using:
 
 ```java
 response.json();
@@ -50,7 +90,7 @@ For example:
 
 ```java
 Response response = Http.get(
-        "https://pokeapi.co/api/v2/pokemon/yveltal"
+     "https://pokeapi.co/api/v2/pokemon/yveltal"
 );
 
 JsonNode pokemon = response.json();
@@ -58,9 +98,56 @@ JsonNode pokemon = response.json();
 System.out.println(pokemon.get("name").asText());
 ```
 
+### Nested JSON Retrieval
+
+JFetch supports retrieving nested JSON values using dot-separated paths.
+
+```java
+response.json("data.user.name");
+```
+
+Each segment represents an object property or an array index.
+
+For example, given:
+
+```json
+{
+     "data": {
+          "users": [
+               {
+                    "name": "John"
+               }
+          ]
+     }
+}
+```
+
+You can retrieve the first user's name using:
+
+```java
+JsonNode name = response.json("data.users.0.name");
+```
+
+You can also map nested JSON values directly to Java classes:
+
+```java
+User user = response.json("data.users.0", User.class);
+```
+
+For generic types:
+
+```java
+List<User> users = response.json(
+     "data.users",
+     new TypeReference<List<User>>() {}
+);
+```
+
+If the specified path does not exist, these methods return `null`.
+
 ### Mapping JSON to a Java Class
 
-JFetch allows you to map JSON responses directly to Java classes using the `json()` method.
+JFetch allows you to map the entire JSON response directly to Java classes using:
 
 ```java
 response.json(User.class);
@@ -76,7 +163,7 @@ public record User(
 }
 ```
 
-You can map the response body directly:
+You can map the response directly:
 
 ```java
 User user = response.json(User.class);
@@ -94,9 +181,9 @@ List<User> users = response.json(
 );
 ```
 
-#### Mapping Nested JSON Nodes
+#### Mapping Individual JSON Nodes
 
-You can also convert an individual `JsonNode` into a Java object or generic type using the overloaded `json()` method.
+You can convert an individual `JsonNode` into a Java object or generic type using the overloaded `json()` method.
 
 For a single object:
 
@@ -117,11 +204,11 @@ List<User> users = response.json(
 );
 ```
 
-This allows you to map both complete response bodies and individual nested JSON nodes without manually extracting and assigning fields.
+This allows you to map complete JSON responses and individual nested nodes without manually extracting and assigning fields.
 
 JFetch uses Jackson for JSON deserialization.
 
-If the response contains fields that are not present in the Java class, Jackson's normal deserialization rules apply. To ignore unknown fields, Jackson annotations such as `@JsonIgnoreProperties(ignoreUnknown = true)` can be used on the model class.
+If the response contains fields that are not present in the Java class, Jackson's normal deserialization rules apply. To ignore unknown fields, use annotations such as `@JsonIgnoreProperties(ignoreUnknown = true)` on your model class.
 
 ### Response Headers
 
@@ -131,7 +218,9 @@ Get all response headers using:
 response.headers();
 ```
 
-For a specific header, use:
+This returns JFetch's custom `Headers` object.
+
+To retrieve a specific header:
 
 ```java
 response.header("Content-Type");
@@ -139,12 +228,10 @@ response.header("Content-Type");
 
 `header()` returns the first value of the specified header, or `null` if the header does not exist.
 
-For example:
+For access to Java's original `HttpHeaders` object, use:
 
 ```java
-String contentType = response.header("Content-Type");
-
-System.out.println(contentType);
+HttpHeaders headers = response.rawHeaders();
 ```
 
 ### Status Helpers
@@ -178,31 +265,44 @@ Returns `true` for status codes from `500` through `599`.
 For example:
 
 ```java
-if (response.isSuccess()) {
+if(response.isSuccess()) {
      System.out.println("Request succeeded");
 }
 
-if (response.isClientError()) {
+if(response.isClientError()) {
      System.out.println("Client error");
 }
 
-if (response.isServerError()) {
+if(response.isServerError()) {
      System.out.println("Server error");
 }
 ```
+
+### String Representation
+
+Use `toString()` to get a formatted representation of the response:
+
+```java
+System.out.println(response);
+```
+
+The output includes the HTTP status code, response headers, and response body.
+
+Valid JSON bodies are automatically pretty-printed with indentation and line breaks. If the body is not valid JSON, the raw content is displayed instead.
 
 ### Complete Example
 
 ```java
 Response response = Http.get(
-        "https://pokeapi.co/api/v2/pokemon/yveltal"
+     "https://pokeapi.co/api/v2/pokemon/yveltal"
 );
 
 System.out.println("Status: " + response.statusCode());
+System.out.println("Message: " + response.message());
 System.out.println("Content-Type: " + response.header("Content-Type"));
 
-if (response.isSuccess()) {
-     System.out.println(response.json().get("name").asText());
+if(response.isSuccess()) {
+     System.out.println(response.json("name").asText());
 }
 ```
 
@@ -210,6 +310,6 @@ if (response.isSuccess()) {
 
 If the response body cannot be parsed as JSON, `json()` throws an `IllegalArgumentException`.
 
-Similarly, `json(Class<T>)` throws an `IllegalArgumentException` if the response cannot be mapped to the specified Java class.
+Similarly, `json(Class<T>)` and `json(TypeReference<T>)` throw an `IllegalArgumentException` if the response cannot be mapped to the specified type.
 
 This keeps Jackson's checked `JsonProcessingException` from being exposed directly through the JFetch API.

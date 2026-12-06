@@ -99,3 +99,13 @@ RequestBody body = RequestBody.json(object);
 ```
 
 This allows serialization failures to be handled without exposing Jackson's checked `JsonProcessingException` directly through the JFetch API.
+
+### String Representation
+
+Use `toString()` to get a pretty-printed representation of the request body:
+
+```java
+System.out.println(requestBody);
+```
+
+JSON content is formatted with indentation and line breaks, making it easier to read and inspect.

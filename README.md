@@ -26,7 +26,7 @@ Built on Java's standard `HttpClient`, JFetch aims to make HTTP requests less ve
 <dependency>
      <groupId>io.github.rijalharayo</groupId>
      <artifactId>jfetch</artifactId>
-     <version>1.5.0</version>
+     <version>2.0.0</version>
 </dependency>
 ```
 
@@ -193,7 +193,7 @@ JFetch uses:
 
 ## Project Status
 
-JFetch 1.5.0 has been released and published to Maven Central.
+JFetch 2.0.0 has been released and published to Maven Central.
 
 The core HTTP functionality currently includes synchronous and asynchronous requests, query parameters, custom headers, JSON request bodies, and JSON response parsing.
 
