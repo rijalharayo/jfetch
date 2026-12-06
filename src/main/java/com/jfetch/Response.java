@@ -7,8 +7,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.http.HttpHeaders;
 import java.net.http.HttpResponse;
+import java.util.Map;
 
-/*
+/**
      Represents the response returned by an HTTP request.
 
      Provides access to the response status, body, headers,
@@ -20,6 +21,23 @@ public class Response {
      private final int statusCode;
      private final String body;
      private final HttpHeaders headers;
+
+     // Custom messages for client side errors
+     private static final Map<Integer, String> CLIENT_ERROR_MESSAGES = Map.ofEntries(
+          Map.entry(Integer.valueOf(400), "Invalid request. Please check your input."),
+          Map.entry(Integer.valueOf(401), "You need to log in to perform this action."),
+          Map.entry(Integer.valueOf(403), "You don't have permission to perform this action."),
+          Map.entry(Integer.valueOf(404), "The requested resource could not be found."),
+          Map.entry(Integer.valueOf(405), "This action is not supported."),
+          Map.entry(Integer.valueOf(406), "The requested format is not supported."),
+          Map.entry(Integer.valueOf(408), "The request timed out. Please try again."),
+          Map.entry(Integer.valueOf(409), "This action conflicts with existing data."),
+          Map.entry(Integer.valueOf(410), "The requested resource is no longer available."),
+          Map.entry(Integer.valueOf(413), "The submitted data is too large."),
+          Map.entry(Integer.valueOf(415), "The submitted format is not supported."),
+          Map.entry(Integer.valueOf(422), "The submitted data could not be processed."),
+          Map.entry(Integer.valueOf(429), "Too many requests. Please try again later.")
+     );
 
      /**
      Creates a Response from Java's HTTP response object.
@@ -39,6 +57,85 @@ public class Response {
      */
      public int statusCode() {
           return statusCode;
+     }
+
+     /**
+     Returns the message of the response, if it exists. If it doesn't exist, a default message is returned
+
+     @return the message
+     */
+     public String message() {
+          JsonNode json = json();
+          String message = json.get("message") != null ? json.get("message").asText() : null;
+          
+          // If message is null, return based on status code
+          if(message == null) {
+               if(isSuccess()) return "Success";
+               if(isClientError()) return CLIENT_ERROR_MESSAGES.getOrDefault(statusCode, "The request could not be completed.");
+               if(isServerError()) return "Something went wrong! Please try again later";
+          }
+          
+          return message;
+     }
+
+     /**
+     Returns the main body of the response.
+
+     @return
+     */
+     public JsonNode body() {
+          JsonNode json = json();
+
+          if(json == null || json.isNull() || !json.has("body")) {
+               return null;
+          }
+
+          JsonNode body = json.get("body");
+          return body.isNull() ? null : body;
+     }
+
+     /**
+     Maps the response body field to a specified Java class.
+
+     @param type the class to map the body to
+     @param <T> the type of the returned object
+     @return the body mapped to the specified type
+     @throws IllegalArgumentException if the body cannot be mapped
+     */
+     public <T> T body(Class<T> type) {
+          JsonNode body = body();
+          if (body == null) return null;
+
+          try {
+               return OBJECT_MAPPER.treeToValue(body(), type);
+          }
+          catch(JsonProcessingException e) {
+               throw new IllegalArgumentException(
+                    "Failed to map response body to " + type.getName(), e
+               );
+          }
+     }
+
+     /**
+     Maps the response body field to a specified generic type.
+
+     @param type the type reference describing the target object
+     @param <T> the type of the returned object
+     @return the body mapped to the specified type
+     @throws IllegalArgumentException if the body cannot be mapped
+     */
+     public <T> T body(TypeReference<T> type) {
+          JsonNode body = body();
+          if (body == null) return null;
+
+          try {
+               return OBJECT_MAPPER.convertValue(body(), type);
+          }
+          catch(IllegalArgumentException e) {
+               throw new IllegalArgumentException(
+                    "Failed to map response body to " + type.getType().getTypeName(), e
+               );
+          }
      }
 
      /**
@@ -79,7 +176,7 @@ public class Response {
           try {
                return OBJECT_MAPPER.readValue(body, type);
           } 
-          catch (JsonProcessingException e) {
+          catch(JsonProcessingException e) {
                throw new IllegalArgumentException(
                        "Failed to map response body to " + type.getName(), e
                );
@@ -98,7 +195,7 @@ public class Response {
           try {
                return OBJECT_MAPPER.readValue(body, type);
           } 
-          catch (JsonProcessingException e) {
+          catch(JsonProcessingException e) {
                throw new IllegalArgumentException(
                        "Failed to map response body to " + type.getType().getTypeName(), e
                );
@@ -118,7 +215,7 @@ public class Response {
           try {
                return OBJECT_MAPPER.convertValue(node, type);
           }
-          catch (IllegalArgumentException e) {
+          catch(IllegalArgumentException e) {
                throw new IllegalArgumentException(
                     "Failed to convert JSON node to " + type.getName(), e
                );
@@ -138,7 +235,7 @@ public class Response {
           try {
                return OBJECT_MAPPER.convertValue(node, type);
           }
-          catch (IllegalArgumentException e) {
+          catch(IllegalArgumentException e) {
                throw new IllegalArgumentException(
                     "Failed to convert JSON node to " + type.getType().getTypeName(), e
                );
