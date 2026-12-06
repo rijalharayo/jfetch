@@ -293,4 +293,29 @@ public class Response {
      public boolean isServerError() {
           return statusCode >= 500 && statusCode < 600;
      }
+
+     /**
+     Returns a formatted string representation of this response.
+
+     @return the response details with formatted JSON content
+     */
+     @Override
+     public String toString() {
+          String formattedBody;
+
+          try {
+               formattedBody = OBJECT_MAPPER
+                    .writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(OBJECT_MAPPER.readTree(body));
+          }
+          catch(JsonProcessingException e) {
+               formattedBody = body;
+          }
+
+          return "Response{" +
+               "\n     statusCode=" + statusCode +
+               ",\n     headers=" + headers.map() +
+               ",\n     body=\n" + formattedBody +
+               "\n}";
+     }
 }

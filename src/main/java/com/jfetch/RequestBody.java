@@ -72,4 +72,21 @@ public class RequestBody {
      public String content() {
           return content;
      }
+
+     /**
+     Returns the request body as formatted JSON.
+
+     @return the formatted JSON content
+     */
+     @Override
+     public String toString() {
+          try {
+               return OBJECT_MAPPER
+                    .writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(OBJECT_MAPPER.readTree(content));
+          }
+          catch(JsonProcessingException e) {
+               return content;
+          }
+     }
 }

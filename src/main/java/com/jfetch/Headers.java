@@ -88,4 +88,14 @@ public class Headers {
 
           return HttpHeaders.of(values, (name, value) -> true);
      }
+
+     /**
+     Returns a string representation of these headers.
+
+     @return the headers as a string
+     */
+     @Override
+     public String toString() {
+          return headers.toString();
+     }
 }
