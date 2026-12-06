@@ -154,14 +154,17 @@ public class Response {
      @throws IllegalArgumentException if the response body is not valid JSON
      */
      public JsonNode json() {
-          try {
-               return OBJECT_MAPPER.readTree(body);
-          } 
-          catch (JsonProcessingException e) {
-               throw new IllegalArgumentException(
-                       "Failed to parse response body as JSON", e
-               );
-          }
+          return JsonMapper.parse(body);
+     }
+
+     /**
+     Retrieves a nested JSON value using a dot-separated path.
+
+     @param path the path to the desired JSON value
+     @return the resulting JSON node, or null if the path doesn't exist
+     */
+     public JsonNode json(String path) {
+          return JsonMapper.get(json(), path);
      }
 
      /**
@@ -173,14 +176,18 @@ public class Response {
      @throws IllegalArgumentException if the response body cannot be mapped
      */
      public <T> T json(Class<T> type) {
-          try {
-               return OBJECT_MAPPER.readValue(body, type);
-          } 
-          catch(JsonProcessingException e) {
-               throw new IllegalArgumentException(
-                       "Failed to map response body to " + type.getName(), e
-               );
-          }
+          return JsonMapper.convert(json(), type);
+     }
+
+     /**
+     Retrieves a nested JSON value and maps it to the specified type.
+
+     @param path the path to the desired JSON value
+     @param type the class to map the value to
+     @return the mapped value, or null if the path doesn't exist
+     */
+     public <T> T json(String path, Class<T> type) {
+          return JsonMapper.get(json(), path, type);
      }
 
      /**
@@ -192,14 +199,18 @@ public class Response {
      @throws IllegalArgumentException if the response body cannot be mapped
      */
      public <T> T json(TypeReference<T> type) {
-          try {
-               return OBJECT_MAPPER.readValue(body, type);
-          } 
-          catch(JsonProcessingException e) {
-               throw new IllegalArgumentException(
-                       "Failed to map response body to " + type.getType().getTypeName(), e
-               );
-          }
+          return JsonMapper.convert(json(), type);
+     }
+
+     /**
+     Retrieves a nested JSON value and maps it using the specified type reference.
+
+     @param path the path to the desired JSON value
+     @param type the type reference to map the value to
+     @return the mapped value, or null if the path doesn't exist
+     */
+     public <T> T json(String path, TypeReference<T> type) {
+          return JsonMapper.get(json(), path, type);
      }
 
      /**
@@ -212,14 +223,7 @@ public class Response {
      @throws IllegalArgumentException if the node cannot be converted
       */
      public <T> T json(JsonNode node, Class<T> type) {
-          try {
-               return OBJECT_MAPPER.convertValue(node, type);
-          }
-          catch(IllegalArgumentException e) {
-               throw new IllegalArgumentException(
-                    "Failed to convert JSON node to " + type.getName(), e
-               );
-          }
+          return JsonMapper.convert(node, type);
      }
 
      /**
@@ -232,14 +236,7 @@ public class Response {
      @throws IllegalArgumentException if the node cannot be converted
       */
      public <T> T json(JsonNode node, TypeReference<T> type) {
-          try {
-               return OBJECT_MAPPER.convertValue(node, type);
-          }
-          catch(IllegalArgumentException e) {
-               throw new IllegalArgumentException(
-                    "Failed to convert JSON node to " + type.getType().getTypeName(), e
-               );
-          }
+          return JsonMapper.convert(node, type);
      }
 
      /**
