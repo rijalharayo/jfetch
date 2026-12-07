@@ -66,6 +66,9 @@ public class Response {
      */
      public String message() {
           JsonNode json = json();
+
+          if(json == null) return "The request could not be completed.";
+
           String message = json.get("message") != null ? json.get("message").asText() : null;
           
           // If message is null, return based on status code
@@ -86,6 +89,9 @@ public class Response {
      */
      public String message(String defaultValue) {
           JsonNode json = json();
+
+          if(json == null) return defaultValue;
+
           String message = json.get("message") != null ? json.get("message").asText() : defaultValue;
 
           return message;
