@@ -139,6 +139,40 @@ public class Response {
      }
 
      /**
+     Retrieves a nested value from the response body as a JsonNode.
+     
+     @param path dot-separated path to the value
+     @return the value as a JsonNode
+     */
+     public JsonNode fromBody(String path) {
+          return json("body." + path);
+     }
+
+     /**
+     Retrieves a nested value from the response body and converts it to the specified type.
+
+     @param path dot-separated path to the value
+     @param type target class
+     @param <T> target type
+     @return the converted value
+     */
+     public <T> T fromBody(String path, Class<T> type) {
+          return json("body." + path, type);
+     }
+
+     /**
+     Retrieves a nested value from the response body and converts it using the specified type reference.
+     
+     @param path dot-separated path to the value
+     @param type target type reference
+     @param <T> target type
+     @return the converted value
+     */
+     public <T> T fromBody(String path, TypeReference<T> type) {
+          return json("body." + path, type);
+     }
+
+     /**
      Returns the response body as plain text.
 
      @return the response body as a String
@@ -268,12 +302,30 @@ public class Response {
      }
 
      /**
+     Determines whether the response indicates an informational status.
+
+     @return true if the status code is between 100 and 199
+     */
+     public boolean isInformational() {
+          return statusCode() >= 100 && statusCode() <= 199;
+     }
+
+     /**
      Determines whether the response has a successful HTTP status.
 
      @return true if the status code is between 200 and 299
      */
      public boolean isSuccess() {
           return statusCode >= 200 && statusCode < 300;
+     }
+
+     /**
+     Determines whether the response indicates a redirect.
+
+     @return true if the status code is between 300 and 399
+     */
+     public boolean isRedirect() {
+          return statusCode() >= 300 && statusCode() <= 399;
      }
 
      /**
@@ -292,6 +344,24 @@ public class Response {
      */
      public boolean isServerError() {
           return statusCode >= 500 && statusCode < 600;
+     }
+
+     /**
+     Determines whether the response contains a body.
+
+     @return true if the response body is not null
+     */
+     public boolean hasBody() {
+          return body() != null;
+     }
+
+     /**
+     Determines whether the response body is empty.
+
+     @return true if the response body is null or contains no JSON content
+     */
+     public boolean isEmpty() {
+          return json() == null || json().isEmpty();
      }
 
      /**
