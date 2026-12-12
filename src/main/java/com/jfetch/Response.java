@@ -386,7 +386,6 @@ public class Response {
 
      @param node the JSON node to convert
      @param type the class to map the JSON node to
-     @param defaultValue the value to return if conversion fails
      @param <T> the type of the returned object
      @return the converted Java object or the default value
      */
