@@ -382,6 +382,19 @@ public class Response {
      }
 
      /**
+      Converts a JSON node into the specified Java type.
+
+     @param node the JSON node to convert
+     @param type the class to map the JSON node to
+     @param defaultValue the value to return if conversion fails
+     @param <T> the type of the returned object
+     @return the converted Java object or the default value
+     */
+     public <T> T json(JsonNode node, Class<T> type) {
+          return JsonMapper.convert(node, type);
+     }
+
+     /**
       Converts a JSON node into the specified Java type, returning a default value if conversion fails.
 
      @param node the JSON node to convert
