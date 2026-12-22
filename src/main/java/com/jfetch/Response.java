@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.net.http.HttpHeaders;
 import java.net.http.HttpResponse;
@@ -16,7 +17,8 @@ import java.util.Map;
      and methods for parsing JSON responses.
 */
 public class Response {
-     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+                                                            .registerModule(new JavaTimeModule());
 
      private final int statusCode;
      private final String body;
